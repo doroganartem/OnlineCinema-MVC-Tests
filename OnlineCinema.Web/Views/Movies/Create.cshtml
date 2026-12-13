@@ -1,0 +1,56 @@
+﻿@model OnlineCinema.Web.Models.Movie
+
+@{
+    ViewData["Title"] = "Додати фільм";
+}
+
+<h2>Додати новий фільм</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6 bg-white p-4 rounded shadow-sm">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3" id="validation-summary"></div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" id="input-title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger" id="error-title"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="GenreId" class="form-label"></label>
+                <select asp-for="GenreId" id="input-genre" asp-items="ViewBag.GenreId" class="form-select"></select>
+                <span asp-validation-for="GenreId" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="ReleaseYear" class="form-label"></label>
+                    <input asp-for="ReleaseYear" id="input-year" class="form-control" value="2025" />
+                    <span asp-validation-for="ReleaseYear" class="text-danger" id="error-year"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="DurationMinutes" class="form-label"></label>
+                    <input asp-for="DurationMinutes" id="input-duration" class="form-control" value="120" />
+                    <span asp-validation-for="DurationMinutes" class="text-danger" id="error-duration"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PosterUrl" class="form-label"></label>
+                <input asp-for="PosterUrl" id="input-poster" class="form-control" placeholder="https://..." />
+                <span asp-validation-for="PosterUrl" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" id="input-description" rows="4" class="form-control"></textarea>
+                <span asp-validation-for="Description" class="text-danger" id="error-description"></span>
+            </div>
+
+            <button type="submit" id="btn-save-movie" class="btn btn-primary">Зберегти</button>
+            <a asp-action="Index" class="btn btn-secondary">Скасувати</a>
+        </form>
+    </div>
+</div>

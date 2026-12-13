@@ -1,0 +1,27 @@
+﻿@model OnlineCinema.Web.Models.Genre
+
+@{
+    ViewData["Title"] = "Додати жанр";
+}
+
+<h2>Додати новий жанр</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-5 bg-white p-4 rounded shadow-sm">
+        <form asp-action="Create" method="post">
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" id="input-genre-name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" id="input-genre-desc" rows="3" class="form-control"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            <button type="submit" id="btn-save-genre" class="btn btn-primary">Зберегти</button>
+            <a asp-action="Index" class="btn btn-secondary">Скасувати</a>
+        </form>
+    </div>
+</div>

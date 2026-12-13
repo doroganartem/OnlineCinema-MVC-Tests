@@ -1,0 +1,14 @@
+﻿@model OnlineCinema.Web.Models.Movie
+
+@{
+    ViewData["Title"] = "Видалити фільм";
+}
+
+<h2>Видалити фільм?</h2>
+<div class="alert alert-warning">Ви дійсно бажаєте видалити фільм <strong>«@Model.Title»</strong> (@Model.ReleaseYear р.)?</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" id="btn-confirm-delete" class="btn btn-danger">Так, видалити</button>
+    <a asp-action="Index" class="btn btn-secondary">Скасувати</a>
+</form>

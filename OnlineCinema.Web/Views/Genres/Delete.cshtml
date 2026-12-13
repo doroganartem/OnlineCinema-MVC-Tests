@@ -1,0 +1,14 @@
+﻿@model OnlineCinema.Web.Models.Genre
+
+@{
+    ViewData["Title"] = "Видалити жанр";
+}
+
+<h2>Видалити жанр?</h2>
+<div class="alert alert-warning">Ви дійсно бажаєте видалити жанр <strong>«@Model.Name»</strong>?</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Так, видалити</button>
+    <a asp-action="Index" class="btn btn-secondary">Скасувати</a>
+</form>

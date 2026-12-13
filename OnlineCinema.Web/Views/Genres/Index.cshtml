@@ -1,0 +1,40 @@
+﻿@model IEnumerable<OnlineCinema.Web.Models.Genre>
+
+@{
+    ViewData["Title"] = "Жанри фільмів";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Жанри фільмів</h1>
+    <a asp-action="Create" id="btn-add-genre" class="btn btn-primary">+ Додати жанр</a>
+</div>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger" id="genre-error-alert">@TempData["ErrorMessage"]</div>
+}
+
+<table class="table table-bordered table-hover bg-white shadow-sm">
+    <thead class="table-dark">
+        <tr>
+            <th>Назва жанру</th>
+            <th>Опис</th>
+            <th>Кількість фільмів</th>
+            <th style="width: 180px;">Дії</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Description</td>
+                <td>@item.Movies.Count</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Ред.</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Вид.</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

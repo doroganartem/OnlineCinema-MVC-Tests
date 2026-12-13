@@ -1,0 +1,81 @@
+﻿@model OnlineCinema.Web.Models.Movie
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="row g-0">
+        <div class="col-md-4">
+            <img src="@(string.IsNullOrEmpty(Model.PosterUrl) ? "https://via.placeholder.com/300x450?text=No+Poster" : Model.PosterUrl)"
+                 class="img-fluid rounded-start w-100" alt="@Model.Title">
+        </div>
+        <div class="col-md-8">
+            <div class="card-body">
+                <h2 class="card-title" id="movie-details-title">@Model.Title</h2>
+                <p class="text-muted">
+                    Жанр: <strong>@Model.Genre?.Name</strong> |
+                    Рік: <strong>@Model.ReleaseYear</strong> |
+                    Тривалість: <strong>@Model.DurationMinutes хв</strong> |
+                    Середній рейтинг: <span class="badge bg-warning text-dark fs-6" id="average-rating">@ViewBag.AverageRating / 10</span>
+                </p>
+                <hr />
+                <p class="card-text">@Model.Description</p>
+                <div class="mt-4">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Редагувати</a>
+                    <a asp-action="Index" class="btn btn-secondary">Назад до каталогу</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <h4>Залишити відгук</h4>
+        @if (TempData["ReviewError"] != null)
+        {
+            <div class="alert alert-danger" id="review-error-alert">@TempData["ReviewError"]</div>
+        }
+        <form asp-action="AddReview" method="post" class="bg-white p-3 rounded shadow-sm">
+            <input type="hidden" name="movieId" value="@Model.Id" />
+            <div class="mb-3">
+                <label class="form-label">Ваше ім'я</label>
+                <input type="text" name="authorName" id="review-author" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Оцінка (від 1 до 10)</label>
+                <input type="number" name="rating" id="review-rating" min="1" max="10" value="10" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Коментар</label>
+                <textarea name="comment" id="review-comment" rows="3" class="form-control" required></textarea>
+            </div>
+            <button type="submit" id="btn-submit-review" class="btn btn-success">Надіслати відгук</button>
+        </form>
+    </div>
+
+    <div class="col-md-6">
+        <h4>Відгуки глядачів (@Model.Reviews.Count)</h4>
+        @if (!Model.Reviews.Any())
+        {
+            <p class="text-muted">Ще немає жодного відгуку. Будьте першим!</p>
+        }
+        else
+        {
+            <div class="list-group" id="reviews-list">
+                @foreach (var review in Model.Reviews.OrderByDescending(r => r.CreatedAt))
+                {
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <strong>@review.AuthorName</strong>
+                            <span class="badge bg-primary">Оцінка: @review.Rating / 10</span>
+                        </div>
+                        <p class="mb-1 mt-1">@review.Comment</p>
+                        <small class="text-muted">@review.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

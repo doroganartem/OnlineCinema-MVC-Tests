@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="OnlineCinema.UITests/OnlineCinema.UITests.csproj" Id="74bacab2-7522-492a-9275-b9c6368283f6" />
+  <Project Path="OnlineCinema.UnitTests/OnlineCinema.UnitTests.csproj" Id="9e06b08c-f91e-429c-abac-1a7b6d778252" />
+  <Project Path="OnlineCinema.Web/OnlineCinema.Web.csproj" />
+</Solution>
