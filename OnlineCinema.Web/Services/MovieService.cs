@@ -57,6 +57,13 @@ namespace OnlineCinema.Web.Services
             if (movie.DurationMinutes <= 0)
                 return false;
 
+            var normalizedTitle = movie.Title.Trim().ToLower();
+            bool isDuplicate = await _context.Movies
+                .AnyAsync(m => m.ReleaseYear == movie.ReleaseYear && m.Title.ToLower() == normalizedTitle);
+
+            if (isDuplicate)
+                return false;
+
             _context.Movies.Add(movie);
             await _context.SaveChangesAsync();
             return true;
@@ -106,6 +113,17 @@ namespace OnlineCinema.Web.Services
                 return false;
 
             review.CreatedAt = DateTime.Now;
+
+            if (string.IsNullOrWhiteSpace(review.Comment) || review.Comment.Trim().Length < 5 || review.Comment.Trim().Length > 500)
+                return false;
+
+            var normalizedAuthor = (review.AuthorName ?? string.Empty).Trim().ToLower();
+            int authorReviewsCount = await _context.Reviews
+                .CountAsync(r => r.MovieId == review.MovieId && r.AuthorName.ToLower() == normalizedAuthor);
+
+            if (authorReviewsCount >= 3)
+                return false;
+
             _context.Reviews.Add(review);
             await _context.SaveChangesAsync();
             return true;
@@ -122,6 +140,45 @@ namespace OnlineCinema.Web.Services
         public async Task<IEnumerable<Genre>> GetAllGenresAsync()
         {
             return await _context.Genres.OrderBy(g => g.Name).ToListAsync();
+        }
+
+        public string GetMovieLengthCategory(int durationMinutes)
+        {
+            if (durationMinutes <= 0 || durationMinutes > 600)
+                throw new ArgumentOutOfRangeException(nameof(durationMinutes), "Тривалість має бути від 1 до 600 хвилин.");
+
+            if (durationMinutes < 45)
+                return "Короткометражний";
+            if (durationMinutes <= 180)
+                return "Повнометражний";
+
+            return "Епічний";
+        }
+
+        public string GetMovieEraBadge(int releaseYear)
+        {
+            int currentYear = DateTime.Now.Year;
+            if (releaseYear < 1895 || releaseYear > currentYear)
+                throw new ArgumentOutOfRangeException(nameof(releaseYear), $"Рік випуску має бути від 1895 до {currentYear}.");
+
+            if (releaseYear < 2000)
+                return "Класика";
+            if (releaseYear >= 2024)
+                return "Новинка";
+
+            return "Сучасний";
+        }
+
+        public int CalculateTotalSessionDuration(int movieDuration, bool includeAds)
+        {
+            if (movieDuration <= 0 || movieDuration > 600)
+                throw new ArgumentOutOfRangeException(nameof(movieDuration), "Тривалість має бути від 1 до 600 хвилин.");
+
+            if (!includeAds)
+                return movieDuration;
+
+            int adsMinutes = movieDuration >= 60 ? 15 : 5;
+            return movieDuration + adsMinutes;
         }
     }
 }

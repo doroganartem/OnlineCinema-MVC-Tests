@@ -128,5 +128,104 @@ namespace OnlineCinema.UnitTests
             // Assert
             Assert.False(result);
         }
+
+        [Theory]
+        [InlineData(44, "Короткометражний")] 
+        [InlineData(120, "Повнометражний")] 
+        [InlineData(181, "Епічний")]         
+        public void GetMovieLengthCategory_ValidDuration_ReturnsExpectedCategory(int duration, string expected)
+        {
+            using var context = GetInMemoryDbContext();
+            var service = new MovieService(context);
+
+            var result = service.GetMovieLengthCategory(duration);
+
+            Assert.Equal(expected, result);
+        }
+
+        [Fact]
+        public void GetMovieLengthCategory_ZeroDuration_ThrowsException()
+        {
+            using var context = GetInMemoryDbContext();
+
+            var service = new MovieService(context);
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => service.GetMovieLengthCategory(0));
+        }
+
+        [Theory]
+        [InlineData(1999, "Класика")]  
+        [InlineData(2024, "Новинка")] 
+        public void GetMovieEraBadge_ValidYear_ReturnsExpectedBadge(int year, string expected)
+        {
+            using var context = GetInMemoryDbContext();
+            var service = new MovieService(context);
+
+            var result = service.GetMovieEraBadge(year);
+
+            Assert.Equal(expected, result);
+        }
+
+        [Fact]
+        public async Task CreateMovieAsync_DuplicateTitleAndYear_ReturnsFalse()
+        {
+            using var context = GetInMemoryDbContext();
+            var service = new MovieService(context);
+
+            var movie1 = new Movie { Title = "Дюна", Description = "Опис 1", ReleaseYear = 2021, DurationMinutes = 155, GenreId = 1 };
+            var movie2 = new Movie { Title = "  дюна  ", Description = "Інший", ReleaseYear = 2021, DurationMinutes = 150, GenreId = 1 };
+
+            await service.CreateMovieAsync(movie1);
+
+            var result = await service.CreateMovieAsync(movie2);
+
+            Assert.False(result);
+        }
+
+        [Theory]
+        [InlineData(59, true, 64)]   
+        [InlineData(60, true, 75)]  
+        [InlineData(120, false, 120)] 
+        public void CalculateTotalSessionDuration_ValidInput_ReturnsExpectedMinutes(int duration, bool includeAds, int expected)
+        {
+            using var context = GetInMemoryDbContext();
+            var service = new MovieService(context);
+
+            var result = service.CalculateTotalSessionDuration(duration, includeAds);
+
+            Assert.Equal(expected, result);
+        }
+
+        [Fact]
+        public async Task AddReviewAsync_CommentTooShort_ReturnsFalse()
+        {
+            using var context = GetInMemoryDbContext();
+            context.Movies.Add(new Movie { Id = 1, Title = "Тест", Description = "Опис", ReleaseYear = 2020, DurationMinutes = 100, GenreId = 1 });
+            await context.SaveChangesAsync();
+
+            var service = new MovieService(context);
+            var review = new Review { MovieId = 1, AuthorName = "Артем", Rating = 8, Comment = "Ок" };
+
+            var result = await service.AddReviewAsync(review);
+
+            Assert.False(result);
+        }
+
+        [Fact]
+        public async Task AddReviewAsync_AuthorExceedsThreeReviewsLimit_ReturnsFalseOnFourth()
+        {
+            using var context = GetInMemoryDbContext();
+            context.Movies.Add(new Movie { Id = 1, Title = "Тест", Description = "Опис", ReleaseYear = 2020, DurationMinutes = 100, GenreId = 1 });
+            await context.SaveChangesAsync();
+
+            var service = new MovieService(context);
+
+            for (int i = 1; i <= 3; i++)
+                await service.AddReviewAsync(new Review { MovieId = 1, AuthorName = "Артем", Rating = 9, Comment = $"Коментар номер {i}" });
+
+            var fourthResult = await service.AddReviewAsync(new Review { MovieId = 1, AuthorName = "артем", Rating = 10, Comment = "Четвертий коментар" });
+
+            Assert.False(fourthResult);
+        }
     }
 }

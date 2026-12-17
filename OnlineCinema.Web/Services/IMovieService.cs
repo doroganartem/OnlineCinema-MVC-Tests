@@ -12,5 +12,8 @@ namespace OnlineCinema.Web.Services
         Task<bool> AddReviewAsync(Review review);
         double CalculateAverageRating(IEnumerable<Review> reviews);
         Task<IEnumerable<Genre>> GetAllGenresAsync();
+        string GetMovieLengthCategory(int durationMinutes);
+        string GetMovieEraBadge(int releaseYear);
+        int CalculateTotalSessionDuration(int movieDuration, bool includeAds);
     }
 }

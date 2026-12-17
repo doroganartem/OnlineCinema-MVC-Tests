@@ -167,5 +167,145 @@ namespace OnlineCinema.UITests
             Assert.Contains("Тестувальник Selenium", reviewsList);
             Assert.Contains("Чудовий фільм, перевірено автотестом!", reviewsList);
         }
+
+        [Fact]
+        public void Complex1_CreateSearchOpenDetailsAndAddReview_WorkflowSucceeds()
+        {
+            string uniqueTitle = $"E2E Фільм {Guid.NewGuid().ToString().Substring(0, 5)}";
+
+            _driver.Navigate().GoToUrl($"{BaseUrl}/Movies/Create");
+            _wait.Until(d => d.FindElement(By.Id("input-title"))).SendKeys(uniqueTitle);
+
+            var yearInput = _driver.FindElement(By.Id("input-year"));
+            yearInput.Clear();
+            yearInput.SendKeys("2025");
+
+            var durationInput = _driver.FindElement(By.Id("input-duration"));
+            durationInput.Clear();
+            durationInput.SendKeys("125");
+
+            _driver.FindElement(By.Id("input-description")).SendKeys("Комплексний сценарій: створення, пошук, деталі та відгук.");
+            ScrollAndClick(_driver.FindElement(By.Id("btn-save-movie")));
+
+            _wait.Until(d => d.Url.TrimEnd('/') == BaseUrl);
+            var searchInput = _wait.Until(d => d.FindElement(By.Id("search-input")));
+            searchInput.Clear();
+            searchInput.SendKeys(uniqueTitle);
+            ScrollAndClick(_driver.FindElement(By.Id("btn-search")));
+
+            _wait.Until(d => d.Url.Contains("searchString="));
+            Assert.Contains(uniqueTitle, _driver.PageSource);
+
+            var detailsLink = _driver.FindElement(By.XPath($"//div[contains(@class,'movie-card') and contains(., '{uniqueTitle}')]//a[contains(@href, '/Movies/Details')]"));
+            ScrollAndClick(detailsLink);
+            _wait.Until(d => d.Url.Contains("/Movies/Details"));
+
+            _wait.Until(d => d.FindElement(By.Id("review-author"))).SendKeys("Тестер E2E");
+            var ratingInput = _driver.FindElement(By.Id("review-rating"));
+            ratingInput.Clear();
+            ratingInput.SendKeys("9");
+            _driver.FindElement(By.Id("review-comment")).SendKeys("Чудовий тестовий фільм для комплексної перевірки!");
+
+            var submitReviewBtn = _driver.FindElement(By.Id("btn-submit-review"));
+            ScrollAndClick(submitReviewBtn);
+
+            var reviewsList = _wait.Until(d => d.FindElement(By.Id("reviews-list"))).Text;
+            Assert.Contains("Тестер E2E", reviewsList);
+            Assert.Contains("Чудовий тестовий фільм для комплексної перевірки!", reviewsList);
+        }
+
+        [Fact]
+        public void Complex2_CreateEditAndDeleteMovie_RemovesFromCatalog()
+        {
+            string suffix = Guid.NewGuid().ToString().Substring(0, 5);
+            string originalTitle = $"ДляРед {suffix}";
+            string updatedTitle = $"Оновлений {suffix}";
+
+            _driver.Navigate().GoToUrl($"{BaseUrl}/Movies/Create");
+            _wait.Until(d => d.FindElement(By.Id("input-title"))).SendKeys(originalTitle);
+            _driver.FindElement(By.Id("input-year")).Clear();
+            _driver.FindElement(By.Id("input-year")).SendKeys("2022");
+            _driver.FindElement(By.Id("input-duration")).Clear();
+            _driver.FindElement(By.Id("input-duration")).SendKeys("100");
+            _driver.FindElement(By.Id("input-description")).SendKeys("Початковий опис для тесту редагування.");
+            ScrollAndClick(_driver.FindElement(By.Id("btn-save-movie")));
+
+            _wait.Until(d => d.Url.TrimEnd('/') == BaseUrl);
+            Assert.Contains(originalTitle, _driver.PageSource);
+
+            var editLink = _driver.FindElement(By.XPath($"//div[contains(@class,'movie-card') and contains(., '{originalTitle}')]//a[contains(@href, '/Movies/Edit')]"));
+            ScrollAndClick(editLink);
+            _wait.Until(d => d.Url.Contains("/Movies/Edit"));
+
+            var titleInput = _wait.Until(d => d.FindElement(By.Name("Title")));
+            titleInput.Clear();
+            titleInput.SendKeys(updatedTitle);
+            ScrollAndClick(_driver.FindElement(By.CssSelector("button[type='submit'], input[type='submit']")));
+
+            _wait.Until(d => d.Url.TrimEnd('/') == BaseUrl);
+            Assert.Contains(updatedTitle, _driver.PageSource);
+
+            var deleteLink = _driver.FindElement(By.XPath($"//div[contains(@class,'movie-card') and contains(., '{updatedTitle}')]//a[contains(@href, '/Movies/Delete')]"));
+            ScrollAndClick(deleteLink);
+            _wait.Until(d => d.Url.Contains("/Movies/Delete"));
+
+            var confirmDeleteBtn = _driver.FindElement(By.CssSelector("button[type='submit'], input[type='submit']"));
+            ScrollAndClick(confirmDeleteBtn);
+
+            _wait.Until(d => d.Url.TrimEnd('/') == BaseUrl);
+
+            Assert.DoesNotContain(updatedTitle, _driver.PageSource);
+        }
+
+        [Fact]
+        public void Complex3_CreateGenreAndNavigateBackToCatalog_Succeeds()
+        {
+            string genreName = $"Кіберпанк {Guid.NewGuid().ToString().Substring(0, 4)}";
+
+            _driver.Navigate().GoToUrl(BaseUrl);
+            var genresNav = _wait.Until(d => d.FindElement(By.LinkText("Жанри")));
+            ScrollAndClick(genresNav);
+            _wait.Until(d => d.Url.Contains("/Genres"));
+
+            _driver.Navigate().GoToUrl($"{BaseUrl}/Genres/Create");
+            _wait.Until(d => d.FindElement(By.Name("Name"))).SendKeys(genreName);
+            var descField = _driver.FindElement(By.Name("Description"));
+            descField.SendKeys("Жанр, створений під час комплексного UI-тесту.");
+            ScrollAndClick(_driver.FindElement(By.CssSelector("button[type='submit'], input[type='submit']")));
+
+            _wait.Until(d => d.Url.Contains("/Genres"));
+            Assert.Contains(genreName, _driver.PageSource);
+
+            _driver.Navigate().GoToUrl(BaseUrl);
+            _wait.Until(d => d.PageSource.Contains(genreName));
+            Assert.Contains(genreName, _driver.PageSource);
+        }
+
+        [Fact]
+        public void Complex4_InvalidCreateThenNavigateSearchAndOpenDetails_WorksCorrectly()
+        {
+            _driver.Navigate().GoToUrl($"{BaseUrl}/Movies/Create");
+            var saveBtn = _wait.Until(d => d.FindElement(By.Id("btn-save-movie")));
+            ScrollAndClick(saveBtn);
+
+            Assert.Contains("/Movies/Create", _driver.Url);
+
+            var catalogNav = _driver.FindElement(By.LinkText("Каталог фільмів"));
+            ScrollAndClick(catalogNav);
+            _wait.Until(d => d.Url.TrimEnd('/') == BaseUrl);
+
+            var searchInput = _wait.Until(d => d.FindElement(By.Id("search-input")));
+            searchInput.Clear();
+            searchInput.SendKeys("Інтерстеллар");
+            ScrollAndClick(_driver.FindElement(By.Id("btn-search")));
+
+            _wait.Until(d => d.Url.Contains("searchString="));
+
+            var detailsBtn = _driver.FindElement(By.XPath("//div[contains(@class,'movie-card') and contains(., 'Інтерстеллар')]//a[contains(@href, '/Movies/Details')]"));
+            ScrollAndClick(detailsBtn);
+            _wait.Until(d => d.Url.Contains("/Movies/Details"));
+
+            Assert.Contains("Інтерстеллар", _driver.PageSource);
+        }
     }
 }

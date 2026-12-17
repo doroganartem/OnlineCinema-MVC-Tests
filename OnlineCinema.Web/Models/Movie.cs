@@ -33,8 +33,6 @@ namespace OnlineCinema.Web.Models
         public int GenreId { get; set; }
 
         public Genre? Genre { get; set; }
-
-        // Навігаційна властивість (один фільм -> багато відгуків)
         public ICollection<Review> Reviews { get; set; } = new List<Review>();
     }
 }
